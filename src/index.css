@@ -32,6 +32,12 @@
   body {
     overflow-x: clip;
   }
+
+  /* Restore pointer cursor on enabled buttons in Tailwind CSS v4 */
+  button:not(:disabled),
+  a[href] {
+    cursor: pointer;
+  }
 }
 
 .tabular-nums {

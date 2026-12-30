@@ -170,6 +170,25 @@ describe('Tarangini sample filings.json integration', () => {
       );
     }
   });
+
+  it('ensures every clickable badge and governance issueId resolves to a real DataIssue', () => {
+    const validIds = new Set(story.issues.map((i) => i.id));
+    expect(validIds.has('missing-annual-returns')).toBe(true);
+    for (const loan of story.loans) {
+      for (const id of loan.issueIds) {
+        expect(validIds.has(id)).toBe(true);
+      }
+    }
+    for (const group of story.timelineYears) {
+      for (const ev of group.events) {
+        for (const badge of ev.badges) {
+          if (badge.issueId) {
+            expect(validIds.has(badge.issueId)).toBe(true);
+          }
+        }
+      }
+    }
+  });
 });
 
 describe('generalization & edge cases (empty, invalid, conflicting, very long)', () => {
