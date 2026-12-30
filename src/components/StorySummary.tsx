@@ -70,6 +70,11 @@ export function StorySummary({
   if (story.loans.some((l) => l.status === 'date_conflict')) {
     qualityParts.push('date conflict');
   }
+  if (qualityParts.length === 0 && story.governance.missingAnnualReturnYears.length > 0) {
+    qualityParts.push(
+      `${story.governance.missingAnnualReturnYears.length} missing AR`,
+    );
+  }
 
   return (
     <section
