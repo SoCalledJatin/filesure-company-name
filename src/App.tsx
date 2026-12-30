@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { AlertCircle, FileQuestion, RotateCcw } from 'lucide-react';
+import { AlertCircle, FileQuestion, RotateCcw, Upload } from 'lucide-react';
+import { CustomInputModal } from './components/CustomInputModal';
 import { DataHealthPanel, type FilterOption } from './components/DataHealthPanel';
 import { FinancialChart } from './components/FinancialChart';
 import { GovernanceStrip } from './components/GovernanceStrip';
@@ -34,7 +35,7 @@ function App() {
   const [useEstimatedUnitFix, setUseEstimatedUnitFix] = useState(false);
   const [highlightedIssueId, setHighlightedIssueId] = useState<string | null>(null);
   const [issueFilter, setIssueFilter] = useState<FilterOption>('all');
-  const [showInputNotice, setShowInputNotice] = useState(false);
+  const [isInputModalOpen, setIsInputModalOpen] = useState(false);
   const [activeIssueId, setActiveIssueId] = useState<string | null>(null);
   const highlightTimerRef = useRef<number | null>(null);
 
@@ -66,11 +67,22 @@ function App() {
     return buildCompanyStoryFromObject(SAMPLE_DATASET);
   }, [customJsonText]);
 
-  const handleResetToSample = () => {
-    setCustomJsonText(null);
+  const resetViewState = () => {
     setUseEstimatedUnitFix(false);
     setActiveIssueId(null);
-    setShowInputNotice(false);
+    setHighlightedIssueId(null);
+    setIssueFilter('all');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
+  const handleLoadCustomText = (jsonText: string) => {
+    setCustomJsonText(jsonText);
+    resetViewState();
+  };
+
+  const handleResetToSample = () => {
+    setCustomJsonText(null);
+    resetViewState();
   };
 
   // Option 1 UX: Clicking an inline badge opens the issue detail popup right where you are.
@@ -114,24 +126,10 @@ function App() {
         isSampleData={isSampleData}
         onChangeDisplayUnit={setDisplayUnit}
         onToggleTheme={() => setIsDark((prev) => !prev)}
-        onOpenInputModal={() => setShowInputNotice((open) => !open)}
+        onOpenInputModal={() => setIsInputModalOpen(true)}
       />
 
       <main className="mx-auto max-w-6xl space-y-6 px-4 py-6 sm:px-6 sm:py-8">
-        {showInputNotice && (
-          <div className="rounded-xl border border-teal-200 bg-teal-50 px-4 py-3 text-xs text-teal-900 sm:text-sm dark:border-teal-800 dark:bg-teal-950/60 dark:text-teal-200">
-            Custom JSON paste/upload modal is wired in <strong>Step 8</strong>. Click{' '}
-            <button
-              type="button"
-              onClick={() => setShowInputNotice(false)}
-              className="font-semibold underline underline-offset-2"
-            >
-              dismiss
-            </button>{' '}
-            for now.
-          </div>
-        )}
-
         {story.status === 'error' && (
           <section className="rounded-2xl border border-rose-200 bg-white p-6 shadow-xs sm:p-8 dark:border-rose-900/70 dark:bg-slate-900">
             <div className="flex items-start gap-3">
@@ -145,14 +143,24 @@ function App() {
                 <p className="wrap-anywhere mt-1 text-sm text-slate-600 dark:text-slate-300">
                   {story.errorMessage}
                 </p>
-                <button
-                  type="button"
-                  onClick={handleResetToSample}
-                  className="mt-4 inline-flex items-center gap-1.5 rounded-lg bg-slate-900 px-3.5 py-2 text-xs font-medium text-white hover:bg-slate-800 dark:bg-teal-500 dark:text-slate-950 dark:hover:bg-teal-400"
-                >
-                  <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
-                  Load sample company
-                </button>
+                <div className="mt-4 flex flex-wrap gap-2">
+                  <button
+                    type="button"
+                    onClick={() => setIsInputModalOpen(true)}
+                    className="inline-flex items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-3.5 py-2 text-xs font-medium text-slate-700 hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700"
+                  >
+                    <Upload className="h-3.5 w-3.5" aria-hidden="true" />
+                    Edit JSON
+                  </button>
+                  <button
+                    type="button"
+                    onClick={handleResetToSample}
+                    className="inline-flex items-center gap-1.5 rounded-lg bg-teal-700 px-3.5 py-2 text-xs font-medium text-white hover:bg-teal-800 dark:bg-teal-500 dark:text-slate-950 dark:hover:bg-teal-400"
+                  >
+                    <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
+                    Load sample company
+                  </button>
+                </div>
               </div>
             </div>
           </section>
@@ -170,14 +178,24 @@ function App() {
               This dataset does not contain any company filings yet. Upload or paste a
               filings JSON file, or return to the sample company.
             </p>
-            <button
-              type="button"
-              onClick={handleResetToSample}
-              className="mt-5 inline-flex items-center gap-1.5 rounded-lg bg-teal-700 px-4 py-2 text-xs font-medium text-white hover:bg-teal-800 dark:bg-teal-500 dark:text-slate-950 dark:hover:bg-teal-400"
-            >
-              <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
-              Load sample company
-            </button>
+            <div className="mt-5 flex flex-wrap justify-center gap-2">
+              <button
+                type="button"
+                onClick={() => setIsInputModalOpen(true)}
+                className="inline-flex items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-4 py-2 text-xs font-medium text-slate-700 hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700"
+              >
+                <Upload className="h-3.5 w-3.5" aria-hidden="true" />
+                Load another JSON
+              </button>
+              <button
+                type="button"
+                onClick={handleResetToSample}
+                className="inline-flex items-center gap-1.5 rounded-lg bg-teal-700 px-4 py-2 text-xs font-medium text-white hover:bg-teal-800 dark:bg-teal-500 dark:text-slate-950 dark:hover:bg-teal-400"
+              >
+                <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
+                Load sample company
+              </button>
+            </div>
           </section>
         )}
 
@@ -227,6 +245,15 @@ function App() {
         issue={activeIssue}
         onClose={() => setActiveIssueId(null)}
         onJumpToAuditLog={handleJumpToAuditLog}
+      />
+
+      <CustomInputModal
+        isOpen={isInputModalOpen}
+        isSampleData={isSampleData}
+        currentCustomText={customJsonText}
+        onClose={() => setIsInputModalOpen(false)}
+        onLoadCustomText={handleLoadCustomText}
+        onResetToSample={handleResetToSample}
       />
     </div>
   );
