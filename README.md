@@ -2,7 +2,7 @@
 
 A clean, mobile-friendly web page that turns raw Indian corporate filings (`filings.json`) into a **1-minute story** a CA, lawyer, or business owner can trust — surfacing every hidden data issue transparently instead of silently rewriting figures.
 
-- **Live demo:** *(add your Vercel URL after deploying)*
+- **Live demo:** https://filesure-company-name.vercel.app/
 - **Repository:** `https://github.com/SoCalledJatin/filesure-company-name`
 - **AI chats:** See the [`ai-chats/`](./ai-chats/) folder for unedited Markdown (`.md`) conversation exports.
 
