@@ -416,6 +416,9 @@ export function FinancialChart({
             )}
           </div>
 
+          <p className="mb-1 text-[11px] text-slate-400 sm:hidden dark:text-slate-500">
+            Swipe sideways to view all years →
+          </p>
           <div className="overflow-x-auto pb-2">
             <div style={{ minWidth: `${minChartWidth}px`, height: '320px' }}>
               <ResponsiveContainer width="100%" height="100%">

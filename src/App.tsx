@@ -222,6 +222,7 @@ function App() {
             />
 
             <YearByYearTimeline
+              key={`${story.companyName}-${story.stats.rawFilingCount}`}
               story={story}
               onSelectIssue={handleOpenIssuePopup}
             />

@@ -77,6 +77,7 @@ export function Header({
       <button
         type="button"
         onClick={onOpenInputModal}
+        aria-label="Load custom JSON"
         className="inline-flex items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs font-medium text-slate-700 shadow-xs transition-colors hover:border-teal-600 hover:bg-teal-50 hover:text-teal-800 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 dark:hover:border-teal-400 dark:hover:bg-teal-950/60 dark:hover:text-teal-200"
       >
         <Upload className="h-3.5 w-3.5" aria-hidden="true" />
@@ -113,9 +114,9 @@ export function Header({
         aria-label="Primary navigation and controls"
         className="sticky top-0 z-30 border-b border-slate-200 bg-white/95 backdrop-blur-sm transition-colors dark:border-slate-800 dark:bg-slate-900/95"
       >
-        <div className="mx-auto flex max-w-6xl flex-col gap-2 px-4 py-2 sm:px-6 lg:flex-row lg:items-center lg:justify-between lg:gap-4">
+        <div className="mx-auto flex max-w-6xl flex-col gap-2 px-3 py-2 sm:px-6 lg:flex-row lg:items-center lg:justify-between lg:gap-4">
           {/* Top row on mobile / Right side on desktop: Controls stay always reachable */}
-          <div className="flex items-center justify-between gap-2 lg:order-2">
+          <div className="flex flex-wrap items-center justify-between gap-2 lg:order-2">
             {/* Compact brand mark shown in navbar on small screens */}
             <div className="flex items-center gap-2 text-xs font-semibold text-slate-900 lg:hidden dark:text-white">
               <span className="flex h-6 w-6 items-center justify-center rounded-md bg-teal-700 text-white dark:bg-teal-500 dark:text-slate-950">
