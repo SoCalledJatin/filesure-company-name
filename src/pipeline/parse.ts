@@ -478,8 +478,9 @@ export function parseDatasetObject(input: unknown): ParsedDatasetResult {
   const sourceNote = toNonEmptyString(dataset.note);
 
   if (dataset.filings === undefined) {
-    // Treat "{}" or "{ company: 'X' }" cleanly as empty
-    if (Object.keys(dataset).length === 0 || (Object.keys(dataset).length === 1 && 'company' in dataset)) {
+    // Only a truly empty "{}" is treated as empty; non-empty objects missing
+    // "filings" get a clear schema error so typos like "filing" aren't hidden.
+    if (Object.keys(dataset).length === 0) {
       return {
         status: 'empty',
         companyName,
