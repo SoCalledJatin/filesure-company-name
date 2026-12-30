@@ -1,6 +1,11 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { AlertCircle, FileQuestion, RotateCcw } from 'lucide-react';
+import { DataHealthPanel, type FilterOption } from './components/DataHealthPanel';
+import { FinancialChart } from './components/FinancialChart';
+import { GovernanceStrip } from './components/GovernanceStrip';
 import { Header } from './components/Header';
+import { StorySummary } from './components/StorySummary';
+import { YearByYearTimeline } from './components/YearByYearTimeline';
 import { SAMPLE_DATASET } from './data/sampleData';
 import {
   buildCompanyStoryFromObject,
@@ -25,7 +30,11 @@ function App() {
   const [customJsonText, setCustomJsonText] = useState<string | null>(null);
   const [displayUnit, setDisplayUnit] = useState<DisplayUnit>('lakhs');
   const [isDark, setIsDark] = useState<boolean>(readInitialDarkPreference);
+  const [useEstimatedUnitFix, setUseEstimatedUnitFix] = useState(false);
+  const [highlightedIssueId, setHighlightedIssueId] = useState<string | null>(null);
+  const [issueFilter, setIssueFilter] = useState<FilterOption>('all');
   const [showInputNotice, setShowInputNotice] = useState(false);
+  const highlightTimerRef = useRef<number | null>(null);
 
   // Apply .dark class on <html> so Tailwind dark: utilities update globally
   useEffect(() => {
@@ -36,6 +45,15 @@ function App() {
       // Ignore storage write errors.
     }
   }, [isDark]);
+
+  // Clean up highlight timeout if unmounted
+  useEffect(() => {
+    return () => {
+      if (highlightTimerRef.current !== null) {
+        window.clearTimeout(highlightTimerRef.current);
+      }
+    };
+  }, []);
 
   const isSampleData = customJsonText === null;
 
@@ -48,7 +66,27 @@ function App() {
 
   const handleResetToSample = () => {
     setCustomJsonText(null);
+    setUseEstimatedUnitFix(false);
     setShowInputNotice(false);
+  };
+
+  // Clicking a badge anywhere ensures the issue is visible (resets filter to All),
+  // scrolls smoothly to its audit card, and briefly highlights it.
+  const handleSelectIssue = (issueId: string) => {
+    setIssueFilter('all');
+    setHighlightedIssueId(issueId);
+    if (highlightTimerRef.current !== null) {
+      window.clearTimeout(highlightTimerRef.current);
+    }
+    window.setTimeout(() => {
+      const target =
+        document.getElementById(`issue-${issueId}`) ??
+        document.getElementById('data-checks');
+      target?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }, 30);
+    highlightTimerRef.current = window.setTimeout(() => {
+      setHighlightedIssueId(null);
+    }, 3200);
   };
 
   return (
@@ -129,54 +167,37 @@ function App() {
 
         {story.status === 'ok' && (
           <>
-            <section
-              id="summary"
-              className="section-anchor rounded-2xl border border-slate-200 bg-white p-5 shadow-xs transition-colors sm:p-6 dark:border-slate-800 dark:bg-slate-900"
-            >
-              <p className="text-xs font-semibold uppercase tracking-wider text-teal-700 dark:text-teal-400">
-                1-minute story
-              </p>
-              <div className="mt-3 space-y-2 text-sm leading-6 text-slate-700 dark:text-slate-300">
-                {story.executiveSummary.map((line) => (
-                  <p key={line}>{line}</p>
-                ))}
-              </div>
-            </section>
+            <StorySummary
+              story={story}
+              displayUnit={displayUnit}
+              useEstimatedUnitFix={useEstimatedUnitFix}
+            />
 
-            <section
-              id="financials"
-              className="section-anchor rounded-2xl border border-dashed border-slate-300 bg-white/70 p-5 text-sm text-slate-500 sm:p-6 dark:border-slate-700 dark:bg-slate-900/60 dark:text-slate-400"
-            >
-              Financial chart placeholder — {story.stats.accountsYearsReported} reported
-              FYs + {story.stats.missingFinancialYearsCount} missing FY gap ready (display
-              unit: <strong className="text-slate-900 dark:text-white">{displayUnit}</strong>
-              ). Built in Step 7.
-            </section>
+            <FinancialChart
+              story={story}
+              displayUnit={displayUnit}
+              isDark={isDark}
+              useEstimatedUnitFix={useEstimatedUnitFix}
+              onToggleEstimatedUnitFix={setUseEstimatedUnitFix}
+            />
 
-            <section
-              id="governance"
-              className="section-anchor rounded-2xl border border-dashed border-slate-300 bg-white/70 p-5 text-sm text-slate-500 sm:p-6 dark:border-slate-700 dark:bg-slate-900/60 dark:text-slate-400"
-            >
-              People, capital &amp; loans placeholder — {story.governance.directors.length}{' '}
-              directors tracked, {story.loans.length} loan record(s). Built in Step 7.
-            </section>
+            <GovernanceStrip
+              story={story}
+              displayUnit={displayUnit}
+              onSelectIssue={handleSelectIssue}
+            />
 
-            <section
-              id="timeline"
-              className="section-anchor rounded-2xl border border-dashed border-slate-300 bg-white/70 p-5 text-sm text-slate-500 sm:p-6 dark:border-slate-700 dark:bg-slate-900/60 dark:text-slate-400"
-            >
-              Year-by-year timeline placeholder — {story.timelineYears.length} year groups
-              ready. Built in Step 7.
-            </section>
+            <YearByYearTimeline
+              story={story}
+              onSelectIssue={handleSelectIssue}
+            />
 
-            <section
-              id="data-checks"
-              className="section-anchor rounded-2xl border border-dashed border-slate-300 bg-white/70 p-5 text-sm text-slate-500 sm:p-6 dark:border-slate-700 dark:bg-slate-900/60 dark:text-slate-400"
-            >
-              Data quality panel placeholder — {story.issueCounts.high} high,{' '}
-              {story.issueCounts.medium} medium, {story.issueCounts.info} info findings
-              ready. Built in Step 7.
-            </section>
+            <DataHealthPanel
+              story={story}
+              highlightedIssueId={highlightedIssueId}
+              filter={issueFilter}
+              onChangeFilter={setIssueFilter}
+            />
           </>
         )}
       </main>
