@@ -97,7 +97,16 @@ export function Header({
                 </div>
               )}
 
-              {/* Dark / Light theme toggle placed directly to the left of Load JSON */}
+              <button
+                type="button"
+                onClick={onOpenInputModal}
+                className="inline-flex items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs font-medium text-slate-700 shadow-xs transition-colors hover:border-teal-600 hover:bg-teal-50 hover:text-teal-800 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 dark:hover:border-teal-400 dark:hover:bg-teal-950/60 dark:hover:text-teal-200"
+              >
+                <Upload className="h-3.5 w-3.5" aria-hidden="true" />
+                <span>Load JSON</span>
+              </button>
+
+              {/* Dark / Light theme toggle placed directly to the right of Load JSON */}
               <button
                 type="button"
                 onClick={onToggleTheme}
@@ -116,15 +125,6 @@ export function Header({
                     <span className="hidden sm:inline">Dark</span>
                   </>
                 )}
-              </button>
-
-              <button
-                type="button"
-                onClick={onOpenInputModal}
-                className="inline-flex items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs font-medium text-slate-700 shadow-xs transition-colors hover:border-teal-600 hover:bg-teal-50 hover:text-teal-800 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 dark:hover:border-teal-400 dark:hover:bg-teal-950/60 dark:hover:text-teal-200"
-              >
-                <Upload className="h-3.5 w-3.5" aria-hidden="true" />
-                <span>Load JSON</span>
               </button>
             </div>
           </div>
