@@ -4,6 +4,7 @@ import { DataHealthPanel, type FilterOption } from './components/DataHealthPanel
 import { FinancialChart } from './components/FinancialChart';
 import { GovernanceStrip } from './components/GovernanceStrip';
 import { Header } from './components/Header';
+import { IssueDetailModal } from './components/IssueDetailModal';
 import { StorySummary } from './components/StorySummary';
 import { YearByYearTimeline } from './components/YearByYearTimeline';
 import { SAMPLE_DATASET } from './data/sampleData';
@@ -34,6 +35,7 @@ function App() {
   const [highlightedIssueId, setHighlightedIssueId] = useState<string | null>(null);
   const [issueFilter, setIssueFilter] = useState<FilterOption>('all');
   const [showInputNotice, setShowInputNotice] = useState(false);
+  const [activeIssueId, setActiveIssueId] = useState<string | null>(null);
   const highlightTimerRef = useRef<number | null>(null);
 
   // Apply .dark class on <html> so Tailwind dark: utilities update globally
@@ -67,12 +69,18 @@ function App() {
   const handleResetToSample = () => {
     setCustomJsonText(null);
     setUseEstimatedUnitFix(false);
+    setActiveIssueId(null);
     setShowInputNotice(false);
   };
 
-  // Clicking a badge anywhere ensures the issue is visible (resets filter to All),
-  // scrolls smoothly to its audit card, and briefly highlights it.
-  const handleSelectIssue = (issueId: string) => {
+  // Option 1 UX: Clicking an inline badge opens the issue detail popup right where you are.
+  const handleOpenIssuePopup = (issueId: string) => {
+    setActiveIssueId(issueId);
+  };
+
+  // Optional button inside popup jumps to the matching card inside the full audit log.
+  const handleJumpToAuditLog = (issueId: string) => {
+    setActiveIssueId(null);
     setIssueFilter('all');
     setHighlightedIssueId(issueId);
     if (highlightTimerRef.current !== null) {
@@ -82,12 +90,20 @@ function App() {
       const target =
         document.getElementById(`issue-${issueId}`) ??
         document.getElementById('data-checks');
-      target?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      target?.scrollIntoView({ behavior: 'smooth', block: 'start' });
     }, 30);
     highlightTimerRef.current = window.setTimeout(() => {
       setHighlightedIssueId(null);
     }, 3200);
   };
+
+  const activeIssue = useMemo(
+    () =>
+      activeIssueId
+        ? (story.issues.find((i) => i.id === activeIssueId) ?? null)
+        : null,
+    [activeIssueId, story.issues],
+  );
 
   return (
     <div className="min-h-screen bg-slate-50 text-slate-900 transition-colors dark:bg-slate-950 dark:text-slate-100">
@@ -184,12 +200,12 @@ function App() {
             <GovernanceStrip
               story={story}
               displayUnit={displayUnit}
-              onSelectIssue={handleSelectIssue}
+              onSelectIssue={handleOpenIssuePopup}
             />
 
             <YearByYearTimeline
               story={story}
-              onSelectIssue={handleSelectIssue}
+              onSelectIssue={handleOpenIssuePopup}
             />
 
             <DataHealthPanel
@@ -206,6 +222,12 @@ function App() {
         Built for FileSure take-home assessment · Illustrative filings data only · Zero
         silent data edits.
       </footer>
+
+      <IssueDetailModal
+        issue={activeIssue}
+        onClose={() => setActiveIssueId(null)}
+        onJumpToAuditLog={handleJumpToAuditLog}
+      />
     </div>
   );
 }

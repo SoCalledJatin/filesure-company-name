@@ -60,14 +60,18 @@ function SeverityIcon({ severity }: { severity: IssueSeverity }) {
 export function DataHealthPanel({
   story,
   highlightedIssueId,
-  filter,
+  filter = 'all',
   onChangeFilter,
 }: DataHealthPanelProps) {
+  const safeFilter: FilterOption =
+    filter === 'all' || filter === 'high' || filter === 'medium' || filter === 'info'
+      ? filter
+      : 'all';
 
   const filteredIssues: DataIssue[] =
-    filter === 'all'
+    safeFilter === 'all'
       ? story.issues
-      : story.issues.filter((i) => i.severity === filter);
+      : story.issues.filter((i) => i.severity === safeFilter);
 
   const tabs: Array<{ key: FilterOption; label: string; count: number }> = [
     { key: 'all', label: 'All', count: story.issueCounts.total },
@@ -111,10 +115,10 @@ export function DataHealthPanel({
               key={tab.key}
               type="button"
               role="tab"
-              aria-selected={filter === tab.key}
+              aria-selected={safeFilter === tab.key}
               onClick={() => onChangeFilter(tab.key)}
               className={`tabular-nums rounded-md px-2.5 py-1 text-xs font-semibold transition-colors ${
-                filter === tab.key
+                safeFilter === tab.key
                   ? 'bg-teal-700 text-white shadow-xs dark:bg-teal-500 dark:text-slate-950'
                   : 'text-slate-700 hover:bg-slate-200/70 dark:text-slate-300 dark:hover:bg-slate-700'
               }`}
@@ -128,7 +132,9 @@ export function DataHealthPanel({
       {filteredIssues.length === 0 ? (
         <div className="mt-5 flex items-center gap-2 rounded-xl border border-emerald-200 bg-emerald-50/70 px-4 py-3 text-sm text-emerald-900 dark:border-emerald-900 dark:bg-emerald-950/30 dark:text-emerald-200">
           <CheckCircle2 className="h-4 w-4 shrink-0" aria-hidden="true" />
-          <span>No {filter === 'all' ? '' : `${filter}-severity `}issues found.</span>
+          <span>
+            No {safeFilter === 'all' ? '' : `${safeFilter}-severity `}issues found.
+          </span>
         </div>
       ) : (
         <div className="mt-5 space-y-3">
