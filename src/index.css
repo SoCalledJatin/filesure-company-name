@@ -44,5 +44,11 @@
 
 /* Offset anchor jump positions below sticky navigation bar */
 .section-anchor {
-  scroll-margin-top: 4.5rem;
+  scroll-margin-top: 6.75rem;
+}
+
+@media (min-width: 1024px) {
+  .section-anchor {
+    scroll-margin-top: 4.5rem;
+  }
 }
